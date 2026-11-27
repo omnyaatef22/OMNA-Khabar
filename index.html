@@ -248,8 +248,9 @@ $('#script').innerHTML = D.script.map((p, i) => `<p data-i="${i}">${esc(p)}</p>`
 const lens = D.script.map(p => p.length), tot = lens.reduce((a, b) => a + b, 0);
 const starts = lens.reduce((a, l, i) => (a.push((a[i - 1] ?? 0) + (i ? lens[i - 1] : 0)), a), []).map(x => x / tot);
 const audio = $('#audio'), playBtn = $('#play');
+const DUR = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : D.seconds);
 let ctx, an, data, raf;
-function hl(t) { const f = t / (audio.duration || D.seconds); let k = 0; starts.forEach((s, i) => { if (f >= s) k = i; });
+function hl(t) { const f = t / DUR(); let k = 0; starts.forEach((s, i) => { if (f >= s) k = i; });
   $$('#script p').forEach((p, i) => p.className = i === k ? 'on' : i < k ? 'done' : ''); }
 playBtn.onclick = async () => {
   if (audio.paused) {
@@ -258,10 +259,10 @@ playBtn.onclick = async () => {
     catch (e) { playBtn.textContent = '▶'; alert('Audio could not play here. Try another browser.'); }
   } else { audio.pause(); playBtn.textContent = '▶'; }
 };
-audio.ontimeupdate = () => { $('#prog').style.width = (100 * audio.currentTime / (audio.duration || D.seconds)) + '%'; $('#time').textContent = fmt(audio.currentTime); hl(audio.currentTime); };
+audio.ontimeupdate = () => { $('#prog').style.width = (100 * audio.currentTime / DUR()) + '%'; $('#time').textContent = fmt(audio.currentTime); hl(audio.currentTime); };
 audio.onended = () => { playBtn.textContent = '▶'; };
-$('#bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * (audio.duration || D.seconds); };
-$('#script').onclick = e => { const p = e.target.closest('p'); if (!p) return; audio.currentTime = starts[+p.dataset.i] * (audio.duration || D.seconds); if (audio.paused) playBtn.click(); };
+$('#bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * DUR(); };
+$('#script').onclick = e => { const p = e.target.closest('p'); if (!p) return; audio.currentTime = starts[+p.dataset.i] * DUR(); if (audio.paused) playBtn.click(); };
 const cv = $('#wave'), cx = cv.getContext('2d');
 function size() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
 size(); addEventListener('resize', size);
