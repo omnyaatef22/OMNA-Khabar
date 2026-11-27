@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khabar · Daily Arabic News Podcast</title>
+<meta name="description" content="A 2-minute Arabic news podcast made by n8n every morning: RSS feeds merged and de-duplicated, Gemini picks and writes, Gemini reads it aloud, Telegram posts it. By OMNA.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23FBF3E6'/%3E%3Crect x='24' y='12' width='16' height='26' rx='8' fill='%231B1720'/%3E%3Ccircle cx='14' cy='16' r='4' fill='%23FF5A4E'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#141019;--bg2:#1E1824;--card:#251E2C;--line:#3B2E3F;--paper:#FBF3E6;--ink:#1B1720;--text:#D8CDD6;--muted:#9C8E9A;--red:#FF5A4E;--gold:#FFC56E;--teal:#5ED0C3;--lav:#B79CF0;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk','IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(800px 520px at 88% -8%,rgba(255,90,78,.22),transparent 60%),radial-gradient(600px 500px at -10% 40%,rgba(94,208,195,.07),transparent 60%);z-index:0}
+.ar{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl}
+.kufi{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+a{color:inherit}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:rgba(20,16,25,.82);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--paper);text-decoration:none;font-size:19px}
+.brand .kufi{color:var(--red);font-size:24px}
+nav .links{display:flex;gap:18px;margin-left:auto;font-size:14px}
+nav .links a{text-decoration:none;color:var(--muted)} nav .links a:hover{color:#fff}
+.onair{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.2em;padding:7px 12px;border-radius:8px;border:1.5px solid var(--red);color:var(--red);white-space:nowrap}
+.onair i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* hero */
+.hero{padding:64px 24px 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.kicker b{color:var(--teal);font-weight:700}
+h1{font-size:clamp(54px,7.5vw,100px);line-height:.92;color:var(--paper);letter-spacing:-2px;margin:14px 0 14px}
+h1 .kufi{color:var(--red);font-size:.9em;margin-left:14px;letter-spacing:0}
+.lead{font-size:20px;max-width:560px;color:#E8DFE6}
+.lead b{color:var(--paper)}
+.cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:14px;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.r{background:var(--red);color:#fff;box-shadow:0 8px 0 #A8342C}
+.btn.o{background:transparent;color:var(--paper);border:1.5px solid var(--line)}
+.btn.g{background:var(--gold);color:var(--ink);box-shadow:0 8px 0 #B9853A}
+/* radio */
+.radio{background:linear-gradient(160deg,#3A2A2E,#251C23);border-radius:34px;padding:22px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+.radio::before{content:"";position:absolute;top:-34px;right:60px;width:4px;height:44px;background:#6E5A62;border-radius:3px;transform:rotate(18deg)}
+.grill{border-radius:20px;background:repeating-radial-gradient(circle at 50% 50%,#1A1418 0 3px,#2D2228 3px 6px);height:170px;position:relative;overflow:hidden}
+#wave{position:absolute;inset:0;width:100%;height:100%}
+.dial{display:flex;align-items:center;gap:14px;margin-top:18px}
+.play{width:66px;height:66px;flex:none;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 6px 0 #A8342C;display:grid;place-items:center}
+.play:active{transform:translateY(4px);box-shadow:0 2px 0 #A8342C}
+.meta{flex:1;min-width:0}
+.meta b{display:block;color:var(--paper);font-size:18px}
+.meta span{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:6px;background:#3A2E35;margin-top:10px;overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:6px}
+.time{font-size:13px;color:var(--muted);white-space:nowrap}
+.knobs{display:flex;justify-content:space-between;margin-top:16px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.knobs span{display:flex;align-items:center;gap:8px}
+.knobs i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7A6670,#2B2127);display:inline-block}
+.scribble{margin-top:22px;font-size:15px;color:var(--teal)}
+/* sections */
+section{padding:86px 0 10px;position:relative;z-index:1}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.num{font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}
+h2{font-size:clamp(32px,4.4vw,52px);color:var(--paper);line-height:1.04;letter-spacing:-1px;margin-top:6px}
+h2 em{font-style:normal;color:var(--gold)}
+.sub{max-width:640px;font-size:17px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+/* transcript */
+.tgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+.script p{font-size:19px;line-height:1.95;color:#8E7F8B;padding:6px 12px;border-radius:12px;transition:.3s;margin-bottom:4px}
+.script p.on{color:var(--paper);background:rgba(255,90,78,.12)}
+.script p.done{color:#C9BCC6}
+/* phone */
+.phone{width:320px;max-width:100%;margin:0 auto;background:#0E0B10;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.5);border:1px solid #352A33}
+.screen{border-radius:32px;overflow:hidden;background:#0F1A24}
+.tgbar{background:#17212B;padding:12px 16px;display:flex;align-items:center;gap:10px;color:#fff}
+.tgbar .av{width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-family:'Reem Kufi';font-size:18px}
+.tgbar small{display:block;color:#7F91A4;font-size:12px}
+.chat{padding:14px 12px 18px;background:#0E1621;min-height:430px}
+.bubble{background:#182533;border-radius:16px 16px 16px 6px;padding:10px 12px;color:#E9EEF3;font-size:13.5px}
+.aud{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.aud .pb{width:40px;height:40px;border-radius:50%;background:#5EA4E8;display:grid;place-items:center;color:#fff;flex:none}
+.aud b{font-size:13px;display:block}
+.aud span{font-size:12px;color:#7F91A4}
+.bubble .cap{direction:rtl;text-align:right;line-height:1.7}
+.bubble .cap a{color:#6AB2F2;text-decoration:none}
+.bubble .t{font-size:11px;color:#6C7E90;text-align:right;margin-top:6px}
+/* funnel */
+.funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.fn{border-radius:20px;padding:20px;color:var(--ink)}
+.fn b{display:block;font-size:54px;line-height:1;font-weight:700}
+.fn span{font-size:15px;font-weight:600}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.story{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px;position:relative;opacity:0;transform:translateY(18px);transition:.6s}
+.story.in{opacity:1;transform:none}
+.story .rk{position:absolute;top:12px;left:14px;font-size:30px;font-weight:700;color:var(--red);line-height:1}
+.story h4{font-family:'IBM Plex Sans Arabic';direction:rtl;text-align:right;font-size:17px;line-height:1.6;margin:0 0 10px 34px}
+.srcs{display:flex;flex-wrap:wrap;gap:5px;direction:rtl}
+.srcs span{font-family:'IBM Plex Sans Arabic';font-size:12px;font-weight:600;background:#EFE3D2;border-radius:999px;padding:2px 9px}
+.story.out{background:#2A222F;color:#A898A5}
+.story.out .srcs span{background:#3A3040;color:#C7B7C3}
+.story.out .rk{color:#5D4C5A;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin:0 0 10px 34px}
+/* merge machine */
+.mm{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.field label{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;background:#1A141E;border:1px solid var(--line);color:var(--paper);border-radius:12px;padding:12px 14px;font:inherit;font-family:'IBM Plex Sans Arabic';direction:rtl;font-size:16px;margin-bottom:14px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.presets button{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#2C2332;color:var(--text);cursor:pointer}
+.wd{display:flex;flex-wrap:wrap;gap:6px;direction:rtl;margin:8px 0 14px;font-family:'IBM Plex Sans Arabic'}
+.wd span{padding:3px 10px;border-radius:8px;background:#2C2332;font-size:14px}
+.wd span.hit{background:var(--gold);color:var(--ink);font-weight:700}
+.verdict{font-size:30px;font-weight:700;margin:8px 0}
+.meter{height:12px;border-radius:8px;background:#2C2332;overflow:hidden;margin:6px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.meter::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed var(--paper)}
+/* feeds */
+.feeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.feed{border-radius:16px;padding:16px;background:var(--card);border:1px solid var(--line);position:relative}
+.feed b{display:block;color:var(--paper);font-family:'IBM Plex Sans Arabic'}
+.feed span{font-size:12px;color:var(--muted)}
+.feed i{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.feed.bad i{background:var(--red);box-shadow:0 0 10px var(--red)}
+.feed.bad{opacity:.75}
+/* workflow */
+.canvas{background:#2B2A33;border-radius:var(--r);border:1px solid #3B3A46;overflow:auto;height:440px;background-image:radial-gradient(#4A4957 1px,transparent 1px);background-size:20px 20px}
+.wf-note{font-size:14px;color:var(--muted);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step .n{font-size:34px;font-weight:700;color:var(--red);line-height:1}
+.step h4{color:var(--paper);margin:6px 0 4px}.step p{font-size:14px}
+.files{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+footer{padding:60px 0 40px;text-align:center;color:var(--muted);font-size:14px;position:relative;z-index:1}
+footer a{color:var(--gold)}
+@media (max-width:900px){.hero,.tgrid,.mm{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}nav .links{display:none}.funnel{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:540px){.wrap{padding:0 16px}.hero{padding:44px 16px 20px}.steps{grid-template-columns:minmax(0,1fr)}.funnel{grid-template-columns:minmax(0,1fr)}.fn b{font-size:40px}.script p{font-size:17px}.onair span{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#FBF3E6"/><rect x="24" y="12" width="16" height="26" rx="8" fill="#1B1720"/><path d="M18 30a14 14 0 0 0 28 0" fill="none" stroke="#1B1720" stroke-width="3" stroke-linecap="round"/><path d="M32 44v7M25 52h14" stroke="#1B1720" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="16" r="4" fill="#FF5A4E"/></svg>Khabar <span class="kufi">خبر</span></a>
+ <div class="links"><a href="#episode">Episode</a><a href="#desk">News desk</a><a href="#merge">Same story?</a><a href="#feeds">Feeds</a><a href="#workflow">Workflow</a></div>
+ <span class="onair"><i></i><span>ON AIR 7:30</span></span>
+</div></nav>
+
+<header class="wrap hero" id="top">
+ <div>
+  <div class="kicker">OMNA · n8n automation · <b>no chat bot, no Meta</b></div>
+  <h1>Khabar<span class="kufi">خبر</span></h1>
+  <p class="lead">A <b>2-minute Arabic news podcast</b> that makes itself. Every morning n8n reads the news sites, <b>merges the same story</b> from different sources, and Gemini picks the 5 biggest, <b>writes the script and reads it aloud</b>. The episode lands in a Telegram channel.</p>
+  <div class="cta"><a class="btn r" href="#episode">▶ Hear today’s real episode</a><a class="btn o" href="#desk">How the editor thinks</a></div>
+  <div class="scribble">RSS in · radio out · zero manual work ↘</div>
+ </div>
+ <div class="radio" aria-label="Episode player">
+  <div class="grill"><canvas id="wave"></canvas></div>
+  <div class="dial">
+   <button class="play" id="play" aria-label="Play episode">▶</button>
+   <div class="meta"><b class="ar" style="text-align:left;direction:ltr"><span class="ar" id="epTitle"></span></b><span id="epDate" class="ar"></span><div class="bar" id="bar"><i id="prog"></i></div></div>
+   <span class="time mono" id="time">0:00</span>
+  </div>
+  <div class="knobs"><span><i></i>Gemini voice</span><span>Episode KH-261127</span><span>Telegram<i></i></span></div>
+ </div>
+</header>
+<audio id="audio" preload="none" src="episode.webm"></audio>
+
+<!-- 1 -->
+<section id="episode"><div class="wrap">
+ <div class="sh"><div><div class="num">01 · today’s real episode</div><h2>Made by the workflow, <em>not by a person</em></h2><p class="sub">This is the actual script Gemini wrote from 277 stories on 27 November, and the audio it spoke. Press play: the transcript follows the voice.</p></div></div>
+ <div class="tgrid">
+  <div class="card script ar" id="script"></div>
+  <div>
+   <div class="phone"><div class="screen">
+    <div class="tgbar"><div class="av">خ</div><div><b>خبر · Khabar</b><small>Telegram channel</small></div></div>
+    <div class="chat"><div class="bubble">
+     <div class="aud"><div class="pb">▶</div><div><b>خبر · Khabar · <span class="ar" id="tgTitle"></span></b><span id="tgDur"></span></div></div>
+     <div class="cap" id="tgCap"></div><div class="t">7:30 ✓✓</div>
+    </div></div>
+   </div></div>
+   <p class="wf-note" style="text-align:center">How the post looks in the channel: audio, headlines, links, and how many sites covered each story.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- 2 -->
+<section id="desk"><div class="wrap">
+ <div class="sh"><div><div class="num">02 · the news desk</div><h2>277 stories in, <em>5 on air</em></h2><p class="sub">Code merges the same story from different sites and ranks every story by how many sites covered it. Gemini then picks the 5 that matter most, as an editor would.</p></div><button class="btn g" id="replay">↻ Run the desk again</button></div>
+ <div class="funnel">
+  <div class="fn" style="background:var(--gold)"><b data-to="277">0</b><span>stories in the last 24 h</span></div>
+  <div class="fn" style="background:var(--teal)"><b data-to="30">0</b><span>after merging (top 30 sent to Gemini)</span></div>
+  <div class="fn" style="background:var(--red);color:#fff"><b data-to="5">0</b><span>picked for the episode</span></div>
+ </div>
+ <div class="stories" id="stories"></div>
+</div></section>
+
+<!-- 3 -->
+<section id="merge"><div class="wrap">
+ <div class="sh"><div><div class="num">03 · try the merge rule</div><h2>Same story, <em>or not?</em></h2><p class="sub">Two headlines are the same story when they share 3 or more key words and at least half of the shorter title. This is the exact rule from the <span class="mono">Pick Stories</span> Code node, running in your browser.</p></div></div>
+ <div class="mm">
+  <div class="card">
+   <div class="presets"><button data-p="0">Same story · 2 sites</button><button data-p="1">Same place, different story</button><button data-p="2">Write your own</button></div>
+   <div class="field"><label>Headline from site A</label><input id="h1"></div>
+   <div class="field"><label>Headline from site B</label><input id="h2"></div>
+  </div>
+  <div class="card" id="verdictBox"></div>
+ </div>
+</div></section>
+
+<!-- 4 -->
+<section id="feeds"><div class="wrap">
+ <div class="sh"><div><div class="num">04 · the sources</div><h2>7 feeds, <em>one sheet</em></h2><p class="sub">The feeds live in a Google Sheet tab, so anyone can add or pause a site without touching n8n. If a feed is down the episode still goes out; in this run Al Jazeera did not answer.</p></div></div>
+ <div class="feeds" id="feedGrid"></div>
+</div></section>
+
+<!-- 5 -->
+<section id="workflow"><div class="wrap">
+ <div class="sh"><div><div class="num">05 · under the hood</div><h2>One workflow, <em>21 nodes</em></h2><p class="sub">The real node map from n8n. Scroll sideways; hover a node to see what it does. Yellow outline = the nodes that hold the rules.</p></div></div>
+ <div class="canvas" id="canvas"></div>
+ <p class="wf-note">Top row: the daily episode. Bottom row: the error handler that logs any failure and alerts the admin on Telegram.</p>
+</div></section>
+
+<!-- 6 -->
+<section id="build"><div class="wrap">
+ <div class="sh"><div><div class="num">06 · build it yourself</div><h2>Free tools, <em>four steps</em></h2></div></div>
+ <div class="steps">
+  <div class="step"><div class="n">1</div><h4>Make the sheet</h4><p>4 tabs: Settings, Feeds, Episodes, Errors. Put your RSS links in Feeds.</p></div>
+  <div class="step"><div class="n">2</div><h4>Make a channel</h4><p>Create a Telegram bot with @BotFather and add it as an admin of your channel.</p></div>
+  <div class="step"><div class="n">3</div><h4>Import the workflow</h4><p>Connect Sheets, Telegram and a free Gemini API key. Paste your sheet ID.</p></div>
+  <div class="step"><div class="n">4</div><h4>Press Test, then Publish</h4><p>Listen to the first episode, then let it run every morning at 7:30.</p></div>
+ </div>
+ <div class="files"><a class="btn o" href="khabar-daily-podcast.json" download>⬇ Workflow JSON</a><a class="btn o" href="README.md">README</a></div>
+</div></section>
+
+<footer>Made with n8n by <a href="https://omnyaatef22.github.io/OMNA-Automation-Projects/">OMNA Automation Studio</a> · <span class="kufi" style="color:var(--red)">خبر</span> · news you can hear</footer>
+
+<script>
+const D = {"title":"أبرز أخبار اليوم","date":"الجمعة، ٢٧ نوفمبر ٢٠٢٦","seconds":112,"found":277,"clusters":30,"feeds_ok":["BBC عربي","France 24 عربي","DW عربية","سكاي نيوز عربية","RT Arabic","Euronews عربي"],"feeds_failed":["الجزيرة نت"],"script":["أهلاً بكم في خبر · Khabar، موجزكم الإخباري اليومي ليوم الجمعة، ٢٧ نوفمبر ٢٠٢٦.","نبدأ من العراق، حيث تتواصل تحركات حكومة علي الزيدي لبسط سلطة بغداد، ويتصاعد الخلاف مع إقليم كردستان. وقد خرجت مظاهرات احتجاجاً على قرارات بغداد المتعلقة بالمعابر الحدودية والحقول النفطية، في ظل إجراءات لمكافحة تهريب النفط حظيت بدعم أمريكي.","وننتقل إلى قضية حقوق الإنسان، حيث منعت كوستاريكا أمس الخميس المقررة الخاصة للأمم المتحدة المعنية بحالة حقوق الإنسان في الأراضي الفلسطينية المحتلة، فرانشيسكا ألبانيزي، من دخول أراضيها.","وفي خليج عُمان، استهدف الجيش الأمريكي أمس الخميس سفينة شحن تجارية، معلناً أنها حاولت اختراق الحصار البحري المفروض على إيران.","وعلى صعيد آخر، استدعت وزارة الخارجية الكويتية اليوم الجمعة السفير الإيراني لديها، وسلمته مذكرة احتجاج.","وفي إسلام آباد، بحثت تركيا وباكستان والسعودية اليوم الجمعة خارطة طريق لانضمام أعضاء جدد محتملين إلى تحالفها الدفاعي المعروف بـ\"حلف مكة\".","كان هذا موجز خبر · Khabar، إلى اللقاء في الغد."],"stories":[{"h":"أزمة النفط والمعابر تتصاعد بين بغداد وأربيل","src":["RT Arabic","BBC عربي","France 24 عربي"]},{"h":"كوستاريكا تمنع مقررة أممية معنية بفلسطين","src":["Euronews عربي","سكاي نيوز عربية"]},{"h":"الجيش الأمريكي يستهدف سفينة في خليج عُمان","src":["Euronews عربي","سكاي نيوز عربية"]},{"h":"الكويت تستدعي السفير الإيراني وتسلمه مذكرة احتجاج","src":["RT Arabic","Euronews عربي"]},{"h":"حلف مكة يبحث انضمام أعضاء جدد في إسلام آباد","src":["Euronews عربي","RT Arabic"]}],"cands":[{"t":"إلغاء حفل لمغنية فرنسية في تونس إثر دعوات إلى المقاطعة","src":["Euronews عربي","France 24 عربي"]},{"t":"ترامب يدعم مساعي الزيدي لفرض سيطرة الدولة العراقية على النفط","src":["RT Arabic","Euronews عربي"]},{"t":"جنوب لبنان.. تصعيد إسرائيلي لتثبيت السيطرة","src":["RT Arabic"]},{"t":"أوكرانيا تعرض هدنة في البحر الأسود.. وتشكر مصر","src":["سكاي نيوز عربية"]},{"t":"قطرة في اليوم تكفي.. علاج زهيد الثمن يخفض الضغط","src":["RT Arabic"]},{"t":"أكبر منشأة لتخزين الغاز في بريطانيا مهددة بالإغلاق","src":["RT Arabic"]}]}, G = {"k":{"n":[["Every Morning 7:30","scheduleTrigger",0,0],["Test Run","manualTrigger",0,200],["Read Settings","googleSheets",220,100],["Read Feeds","googleSheets",440,100],["Active Feeds","code",660,100],["Read Feed","rssFeedRead",880,100],["Read Episodes","googleSheets",1100,100],["Pick Stories","code",1320,100],["AI Pick & Write","httpRequest",1540,100],["Check Script","code",1760,100],["AI Voice","httpRequest",1980,100],["Make Audio","code",2200,100],["Post Episode","telegram",2420,100],["Episode Row","code",2640,100],["Save Episode","googleSheets",2860,100],["Error Trigger","errorTrigger",0,500],["Error Row","code",220,500],["Log Error","googleSheets",440,500],["Alert Settings","googleSheets",660,500],["Alert Text","code",880,500],["Alert Admin","telegram",1100,500]],"e":[["Every Morning 7:30","Read Settings",0],["Test Run","Read Settings",0],["Read Settings","Read Feeds",0],["Read Feeds","Active Feeds",0],["Active Feeds","Read Feed",0],["Read Feed","Read Episodes",0],["Read Episodes","Pick Stories",0],["Pick Stories","AI Pick & Write",0],["AI Pick & Write","Check Script",0],["Check Script","AI Voice",0],["AI Voice","Make Audio",0],["Make Audio","Post Episode",0],["Post Episode","Episode Row",0],["Episode Row","Save Episode",0],["Error Trigger","Error Row",0],["Error Row","Log Error",0],["Log Error","Alert Settings",0],["Alert Settings","Alert Text",0],["Alert Text","Alert Admin",0]]}};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* ---------- player + transcript ---------- */
+$('#epTitle').textContent = D.title; $('#epDate').textContent = D.date + ' · ' + fmt(D.seconds);
+$('#script').innerHTML = D.script.map((p, i) => `<p data-i="${i}">${esc(p)}</p>`).join('');
+const lens = D.script.map(p => p.length), tot = lens.reduce((a, b) => a + b, 0);
+const starts = lens.reduce((a, l, i) => (a.push((a[i - 1] ?? 0) + (i ? lens[i - 1] : 0)), a), []).map(x => x / tot);
+const audio = $('#audio'), playBtn = $('#play');
+let ctx, an, data, raf;
+function hl(t) { const f = t / (audio.duration || D.seconds); let k = 0; starts.forEach((s, i) => { if (f >= s) k = i; });
+  $$('#script p').forEach((p, i) => p.className = i === k ? 'on' : i < k ? 'done' : ''); }
+playBtn.onclick = async () => {
+  if (audio.paused) {
+    try { if (!ctx) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
+      await ctx.resume(); await audio.play(); playBtn.textContent = '❚❚'; draw(); }
+    catch (e) { playBtn.textContent = '▶'; alert('Audio could not play here. Try another browser.'); }
+  } else { audio.pause(); playBtn.textContent = '▶'; }
+};
+audio.ontimeupdate = () => { $('#prog').style.width = (100 * audio.currentTime / (audio.duration || D.seconds)) + '%'; $('#time').textContent = fmt(audio.currentTime); hl(audio.currentTime); };
+audio.onended = () => { playBtn.textContent = '▶'; };
+$('#bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * (audio.duration || D.seconds); };
+$('#script').onclick = e => { const p = e.target.closest('p'); if (!p) return; audio.currentTime = starts[+p.dataset.i] * (audio.duration || D.seconds); if (audio.paused) playBtn.click(); };
+const cv = $('#wave'), cx = cv.getContext('2d');
+function size() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+size(); addEventListener('resize', size);
+function draw() {
+  cancelAnimationFrame(raf); const W = cv.width, H = cv.height, n = 48, bw = W / n;
+  cx.clearRect(0, 0, W, H);
+  if (an && !audio.paused) an.getByteFrequencyData(data);
+  for (let i = 0; i < n; i++) {
+    const v = an && !audio.paused ? data[Math.floor(i * data.length / n * .8)] / 255 : (Math.sin(Date.now() / 700 + i * .45) + 1) / 2 * .25 + .05;
+    const h = Math.max(4, v * H * .85), g = cx.createLinearGradient(0, H / 2 - h / 2, 0, H / 2 + h / 2);
+    g.addColorStop(0, '#FFC56E'); g.addColorStop(1, '#FF5A4E'); cx.fillStyle = g;
+    cx.fillRect(i * bw + bw * .2, H / 2 - h / 2, bw * .6, h);
+  }
+  raf = requestAnimationFrame(draw);
+}
+draw();
+/* telegram preview */
+$('#tgTitle').textContent = D.title; $('#tgDur').textContent = fmt(D.seconds) + ' · audio';
+$('#tgCap').innerHTML = '🎙️ <b>' + esc(D.title) + '</b><br>' + esc(D.date) + '<br><br>' + D.stories.map((s, i) => (i + 1) + '. <a href="#desk">' + esc(s.h) + '</a>' + (s.src.length > 1 ? ' · ' + s.src.length + ' مصادر' : '')).join('<br>');
+
+/* ---------- news desk ---------- */
+function desk() {
+  $$('.fn b').forEach(b => { const to = +b.dataset.to; let v = 0; const st = performance.now(); const tick = t => { v = Math.min(1, (t - st) / 1200); b.textContent = Math.round(to * (1 - Math.pow(1 - v, 3))); if (v < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  const picked = D.stories.map((s, i) => `<div class="story"><span class="rk">${i + 1}</span><span class="tag" style="background:#FFE3DF;color:#A8342C">on air</span><h4>${esc(s.h)}</h4><div class="srcs">${s.src.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`);
+  const left = D.cands.map(c => `<div class="story out"><span class="rk">not picked</span><h4 style="margin-left:0;margin-top:16px">${esc(c.t)}</h4><div class="srcs">${c.src.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`);
+  $('#stories').innerHTML = picked.concat(left).join('');
+  $$('.story').forEach((s, i) => setTimeout(() => s.classList.add('in'), 250 + i * 120));
+}
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { desk(); io.disconnect(); } }), { threshold: .25 });
+io.observe($('#desk')); $('#replay').onclick = desk;
+
+/* ---------- merge rule (same as the Pick Stories node) ---------- */
+const STOP = new Set(['في', 'من', 'علي', 'على', 'الي', 'الى', 'عن', 'مع', 'بعد', 'قبل', 'ان', 'الذي', 'التي', 'هذا', 'هذه', 'ما', 'لا', 'او', 'ثم', 'كما', 'بين', 'حول', 'خلال', 'عند', 'قد', 'لم', 'لن', 'كل', 'منذ', 'وفي', 'the', 'and', 'for']);
+const norm = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}\s]/gu, ' ').toLowerCase();
+const words = s => [...new Set(norm(s).split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)))];
+const PRE = [
+  ['بغداد وأربيل.. أزمة النفط ومنافذ الحدود', 'أزمة النفط ومنافذ الحدود تشعل الخلاف بين بغداد وأربيل'],
+  ['ترامب يدعم مساعي الزيدي لفرض سيطرة الدولة العراقية على النفط', 'بغداد وأربيل.. أزمة النفط ومنافذ الحدود'],
+  ['', '']];
+function verdict() {
+  const a = words($('#h1').value), b = words($('#h2').value), sb = new Set(b), sa = new Set(a);
+  const shared = a.filter(w => sb.has(w)), min = Math.min(a.length, b.length) || 1, ratio = shared.length / min;
+  const same = shared.length >= 3 && ratio >= .5;
+  const chips = (arr, other) => arr.map(w => `<span class="${other.has(w) ? 'hit' : ''}">${esc(w)}</span>`).join('');
+  $('#verdictBox').innerHTML = (a.length && b.length) ? `<div class="verdict" style="color:${same ? 'var(--teal)' : 'var(--red)'}">${same ? '✓ Same story: merged' : '✗ Different stories'}</div>
+   <div>Shared key words: <b style="color:var(--paper)">${shared.length}</b> (needs 3+) · Share of the shorter title: <b style="color:var(--paper)">${Math.round(ratio * 100)}%</b> (needs 50%+)</div>
+   <div class="meter"><i style="width:${Math.min(100, ratio * 100)}%"></i></div>
+   <div style="margin-top:14px;font-size:13px;color:var(--muted)">KEY WORDS · A</div><div class="wd">${chips(a, sb)}</div>
+   <div style="font-size:13px;color:var(--muted)">KEY WORDS · B</div><div class="wd">${chips(b, sa)}</div>
+   <p class="wf-note">Before comparing, the code removes short words and common words (في، من، على…), drops diacritics, and treats أ إ آ as ا and ة as ه, so spelling differences between sites don’t matter.</p>`
+   : '<div class="verdict" style="color:var(--muted)">Type two headlines</div><p>Paste headlines from two different news sites to see whether Khabar would merge them.</p>';
+}
+$$('.presets button').forEach(b => b.onclick = () => { const p = PRE[+b.dataset.p]; $('#h1').value = p[0]; $('#h2').value = p[1]; verdict(); if (!p[0]) $('#h1').focus(); });
+$('#h1').oninput = $('#h2').oninput = verdict;
+$('#h1').value = PRE[0][0]; $('#h2').value = PRE[0][1]; verdict();
+
+/* ---------- feeds ---------- */
+$('#feedGrid').innerHTML = D.feeds_ok.map(f => `<div class="feed"><i></i><b>${esc(f)}</b><span>answered · RSS</span></div>`).join('') + D.feeds_failed.map(f => `<div class="feed bad"><i></i><b>${esc(f)}</b><span>no answer this run · skipped</span></div>`).join('');
+
+/* ---------- workflow canvas ---------- */
+const TYPE = { scheduleTrigger: ['#6B6E85', '⏰', 'trigger'], manualTrigger: ['#6B6E85', '▶', 'test'], googleSheets: ['#0F9D58', 'Sheet', 'Google Sheets'], code: ['#FF9922', '{ }', 'code'], rssFeedRead: ['#F26522', 'RSS', 'RSS read'], httpRequest: ['#7B61FF', 'AI', 'Gemini'], telegram: ['#2AABEE', 'TG', 'Telegram'], errorTrigger: ['#E5484D', '⚠', 'trigger'] };
+const ROLE = { 'Pick Stories': 'Merges the same story, drops old and used links, ranks by sources', 'AI Pick & Write': 'Gemini picks 5 stories and writes the script (JSON)', 'Check Script': 'Stops the episode if the stories or length are wrong', 'AI Voice': 'Gemini text-to-speech reads the script', 'Make Audio': 'Turns raw PCM audio into a WAV file + caption', 'Read Feed': 'Runs once per feed; a failing feed is skipped' };
+(function drawWF() {
+  const g = G.k, NW = 170, NH = 64, S = .82;
+  const minX = Math.min(...g.n.map(n => n[2])), minY = Math.min(...g.n.map(n => n[3]));
+  const pos = Object.fromEntries(g.n.map(n => [n[0], { x: (n[2] - minX) * S + 30, y: (n[3] - minY) * S + 40 }]));
+  const W = Math.max(...Object.values(pos).map(p => p.x)) + NW + 40, H = Math.max(...Object.values(pos).map(p => p.y)) + NH + 60;
+  const edges = g.e.map(([a, b]) => { const p = pos[a], q = pos[b]; const x1 = p.x + NW, y1 = p.y + NH / 2, x2 = q.x, y2 = q.y + NH / 2, dx = Math.max(40, (x2 - x1) / 2);
+    return `<path d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}" fill="none" stroke="#8A88A8" stroke-width="2"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="#8A88A8"/>`; }).join('');
+  const nodes = g.n.map(([name, t]) => { const p = pos[name], [c, ic, kind] = TYPE[t] || ['#888', '•', t]; const trig = /Trigger/.test(t) || t === 'manualTrigger';
+    return `<g><title>${esc(name)}${ROLE[name] ? '\n' + esc(ROLE[name]) : ''}</title><rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" rx="${trig ? 26 : 12}" fill="#3A3946" stroke="${ROLE[name] ? '#FFC56E' : '#55546A'}" stroke-width="${ROLE[name] ? 2 : 1.2}"/>
+     <rect x="${p.x + 10}" y="${p.y + 14}" width="36" height="36" rx="9" fill="${c}"/><text x="${p.x + 28}" y="${p.y + 37}" font-size="${ic.length > 2 ? 10 : 13}" font-weight="700" fill="#fff" text-anchor="middle" font-family="Space Grotesk">${esc(ic)}</text>
+     <text x="${p.x + 54}" y="${p.y + 30}" font-size="12.5" font-weight="600" fill="#F3F2FA" font-family="Space Grotesk">${esc(name.length > 17 ? name.slice(0, 16) + '…' : name)}</text><text x="${p.x + 54}" y="${p.y + 47}" font-size="10.5" fill="#A9A8C0" font-family="Space Grotesk">${esc(kind)}</text></g>`; }).join('');
+  $('#canvas').innerHTML = `<svg width="${W}" height="${H}">${edges}${nodes}</svg>`;
+})();
+</script>
+</body>
+</html>
