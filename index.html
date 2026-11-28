@@ -144,7 +144,7 @@ footer a{color:var(--gold)}
 <nav><div class="wrap">
  <a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#FBF3E6"/><rect x="24" y="12" width="16" height="26" rx="8" fill="#1B1720"/><path d="M18 30a14 14 0 0 0 28 0" fill="none" stroke="#1B1720" stroke-width="3" stroke-linecap="round"/><path d="M32 44v7M25 52h14" stroke="#1B1720" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="16" r="4" fill="#FF5A4E"/></svg>Khabar <span class="kufi">خبر</span></a>
  <div class="links"><a href="#episode">Episode</a><a href="#desk">News desk</a><a href="#merge">Same story?</a><a href="#feeds">Feeds</a><a href="#workflow">Workflow</a></div>
- <span class="onair"><i></i><span>ON AIR 7:30</span></span>
+ <span class="onair" id="onair"><i></i><span id="onairText">Connecting…</span></span>
 </div></nav>
 
 <header class="wrap hero" id="top">
@@ -169,7 +169,7 @@ footer a{color:var(--gold)}
 
 <!-- 1 -->
 <section id="episode"><div class="wrap">
- <div class="sh"><div><div class="num">01 · today’s real episode</div><h2>Made by the workflow, <em>not by a person</em></h2><p class="sub">This is the actual script Gemini wrote from 277 stories on 27 November, and the audio it spoke. Press play: the transcript follows the voice.</p></div></div>
+ <div class="sh"><div><div class="num">01 · today’s real episode</div><h2>Made by the workflow, <em>not by a person</em></h2><p class="sub" id="epSub">This is the actual script Gemini wrote from 277 stories on 27 November, and the audio it spoke. Press play: the transcript follows the voice.</p></div></div>
  <div class="tgrid">
   <div class="card script ar" id="script"></div>
   <div>
@@ -243,10 +243,26 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 /* ---------- player + transcript ---------- */
-$('#epTitle').textContent = D.title; $('#epDate').textContent = D.date + ' · ' + fmt(D.seconds);
-$('#script').innerHTML = D.script.map((p, i) => `<p data-i="${i}">${esc(p)}</p>`).join('');
-const lens = D.script.map(p => p.length), tot = lens.reduce((a, b) => a + b, 0);
-const starts = lens.reduce((a, l, i) => (a.push((a[i - 1] ?? 0) + (i ? lens[i - 1] : 0)), a), []).map(x => x / tot);
+const API = 'https://zesty-charting-overflow.ngrok-free.dev/webhook/', NG = { 'ngrok-skip-browser-warning': '1' };
+let LIVE = false, liveAudio = null, starts = [];
+// A one-paragraph script is split into sentences, so the transcript can follow the voice.
+function paras(list) {
+  if (list.length >= 3) return list;
+  const sent = list.join(' ').split(/(?<=[.!؟])\s+/).filter(Boolean), out = [];
+  const per = Math.max(1, Math.ceil(sent.length / 6));
+  for (let i = 0; i < sent.length; i += per) out.push(sent.slice(i, i + per).join(' '));
+  return out;
+}
+function renderEpisode() {
+  D.script = paras(D.script);
+  $('#epTitle').textContent = D.title; $('#epDate').textContent = D.date + ' · ' + fmt(D.seconds);
+  $('#script').innerHTML = D.script.map((p, i) => `<p data-i="${i}">${esc(p)}</p>`).join('');
+  const lens = D.script.map(p => p.length), tot = lens.reduce((a, b) => a + b, 0) || 1;
+  starts = lens.reduce((a, l, i) => (a.push((a[i - 1] ?? 0) + (i ? lens[i - 1] : 0)), a), []).map(x => x / tot);
+  $('#tgTitle').textContent = D.title; $('#tgDur').textContent = fmt(D.seconds) + ' · audio';
+  $('#tgCap').innerHTML = '🎙️ <b>' + esc(D.title) + '</b><br>' + esc(D.date) + '<br><br>' + D.stories.map((s, i) => (i + 1) + '. <a href="' + (s.link ? esc(s.link) + '" target="_blank' : '#desk') + '">' + esc(s.h) + '</a>' + (s.src.length > 1 ? ' · ' + s.src.length + ' مصادر' : '')).join('<br>');
+}
+renderEpisode();
 const audio = $('#audio'), playBtn = $('#play');
 const DUR = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : D.seconds);
 let ctx, an, data, raf;
@@ -254,7 +270,14 @@ function hl(t) { const f = t / DUR(); let k = 0; starts.forEach((s, i) => { if (
   $$('#script p').forEach((p, i) => p.className = i === k ? 'on' : i < k ? 'done' : ''); }
 playBtn.onclick = async () => {
   if (audio.paused) {
-    try { if (!ctx) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
+    try {
+      if (LIVE && !liveAudio) {
+        playBtn.textContent = '…';
+        try { const r = await fetch(API + 'khabar-audio?id=' + encodeURIComponent(D.episode_id), { headers: NG }); if (!r.ok) throw 0;
+          liveAudio = URL.createObjectURL(await r.blob()); audio.src = liveAudio; }
+        catch (e) { liveAudio = 'snapshot'; audio.src = 'episode.webm'; }
+      }
+      if (!ctx) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
       await ctx.resume(); await audio.play(); playBtn.textContent = '❚❚'; draw(); }
     catch (e) { playBtn.textContent = '▶'; alert('Audio could not play here. Try another browser.'); }
   } else { audio.pause(); playBtn.textContent = '▶'; }
@@ -280,14 +303,12 @@ function draw() {
 }
 draw();
 /* telegram preview */
-$('#tgTitle').textContent = D.title; $('#tgDur').textContent = fmt(D.seconds) + ' · audio';
-$('#tgCap').innerHTML = '🎙️ <b>' + esc(D.title) + '</b><br>' + esc(D.date) + '<br><br>' + D.stories.map((s, i) => (i + 1) + '. <a href="#desk">' + esc(s.h) + '</a>' + (s.src.length > 1 ? ' · ' + s.src.length + ' مصادر' : '')).join('<br>');
 
 /* ---------- news desk ---------- */
 function desk() {
   $$('.fn b').forEach(b => { const to = +b.dataset.to; let v = 0; const st = performance.now(); const tick = t => { v = Math.min(1, (t - st) / 1200); b.textContent = Math.round(to * (1 - Math.pow(1 - v, 3))); if (v < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   const picked = D.stories.map((s, i) => `<div class="story"><span class="rk">${i + 1}</span><span class="tag" style="background:#FFE3DF;color:#A8342C">on air</span><h4>${esc(s.h)}</h4><div class="srcs">${s.src.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`);
-  const left = D.cands.map(c => `<div class="story out"><span class="rk">not picked</span><h4 style="margin-left:0;margin-top:16px">${esc(c.t)}</h4><div class="srcs">${c.src.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`);
+  const left = (LIVE ? [] : D.cands).map(c => `<div class="story out"><span class="rk">not picked</span><h4 style="margin-left:0;margin-top:16px">${esc(c.t)}</h4><div class="srcs">${c.src.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`);
   $('#stories').innerHTML = picked.concat(left).join('');
   $$('.story').forEach((s, i) => setTimeout(() => s.classList.add('in'), 250 + i * 120));
 }
@@ -337,6 +358,20 @@ const ROLE = { 'Pick Stories': 'Merges the same story, drops old and used links,
      <rect x="${p.x + 10}" y="${p.y + 14}" width="36" height="36" rx="9" fill="${c}"/><text x="${p.x + 28}" y="${p.y + 37}" font-size="${ic.length > 2 ? 10 : 13}" font-weight="700" fill="#fff" text-anchor="middle" font-family="Space Grotesk">${esc(ic)}</text>
      <text x="${p.x + 54}" y="${p.y + 30}" font-size="12.5" font-weight="600" fill="#F3F2FA" font-family="Space Grotesk">${esc(name.length > 17 ? name.slice(0, 16) + '…' : name)}</text><text x="${p.x + 54}" y="${p.y + 47}" font-size="10.5" fill="#A9A8C0" font-family="Space Grotesk">${esc(kind)}</text></g>`; }).join('');
   $('#canvas').innerHTML = `<svg width="${W}" height="${H}">${edges}${nodes}</svg>`;
+})();
+/* ---------- live: the newest episode from n8n ---------- */
+(async () => {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(API + 'khabar-latest', { headers: NG, signal: ctl.signal }); const L = await r.json();
+    if (L.ok && L.script?.length) {
+      LIVE = true; Object.assign(D, { episode_id: L.episode_id, title: L.title, date: L.date, seconds: L.seconds, script: L.script, stories: L.stories });
+      audio.pause(); audio.removeAttribute('src'); liveAudio = null; renderEpisode(); desk();
+      $('#epSub').textContent = 'Live from n8n: the newest episode, ' + L.date + ', written by Gemini from today’s news and read aloud by its voice. Press play: the transcript follows the voice.';
+      $('#onairText').textContent = 'LIVE · ' + L.episode_id;
+    } else throw 0;
+  } catch (e) { $('#onairText').textContent = 'Snapshot · 27 Nov'; $('#onair').style.opacity = .7; }
+  finally { clearTimeout(t); }
 })();
 </script>
 </body>
