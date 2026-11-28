@@ -273,12 +273,12 @@ playBtn.onclick = async () => {
     try {
       if (LIVE && !liveAudio) {
         playBtn.textContent = '…';
-        try { const r = await fetch(API + 'khabar-audio?id=' + encodeURIComponent(D.episode_id), { headers: NG }); if (!r.ok) throw 0;
-          liveAudio = URL.createObjectURL(await r.blob()); audio.src = liveAudio; }
-        catch (e) { liveAudio = 'snapshot'; audio.src = 'episode.webm'; }
+        // The audio streams straight from n8n (a media request needs no CORS).
+        liveAudio = API + 'khabar-audio?id=' + encodeURIComponent(D.episode_id); audio.src = liveAudio;
+        audio.onerror = () => { if (audio.src !== location.href.replace(/[^/]*$/, '') + 'episode.webm') { liveAudio = 'snapshot'; audio.src = 'episode.webm'; } };
       }
-      if (!ctx) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
-      await ctx.resume(); await audio.play(); playBtn.textContent = '❚❚'; draw(); }
+      if (!ctx && !LIVE) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
+      if (ctx) await ctx.resume(); await audio.play(); playBtn.textContent = '❚❚'; draw(); }
     catch (e) { playBtn.textContent = '▶'; alert('Audio could not play here. Try another browser.'); }
   } else { audio.pause(); playBtn.textContent = '▶'; }
 };
@@ -293,8 +293,9 @@ function draw() {
   cancelAnimationFrame(raf); const W = cv.width, H = cv.height, n = 48, bw = W / n;
   cx.clearRect(0, 0, W, H);
   if (an && !audio.paused) an.getByteFrequencyData(data);
+  const live = !an && !audio.paused;
   for (let i = 0; i < n; i++) {
-    const v = an && !audio.paused ? data[Math.floor(i * data.length / n * .8)] / 255 : (Math.sin(Date.now() / 700 + i * .45) + 1) / 2 * .25 + .05;
+    const v = an && !audio.paused ? data[Math.floor(i * data.length / n * .8)] / 255 : live ? Math.min(1, .25 + .55 * Math.abs(Math.sin(Date.now() / 180 + i * 1.7) * Math.cos(Date.now() / 410 + i * .6)) + Math.random() * .15) : (Math.sin(Date.now() / 700 + i * .45) + 1) / 2 * .25 + .05;
     const h = Math.max(4, v * H * .85), g = cx.createLinearGradient(0, H / 2 - h / 2, 0, H / 2 + h / 2);
     g.addColorStop(0, '#FFC56E'); g.addColorStop(1, '#FF5A4E'); cx.fillStyle = g;
     cx.fillRect(i * bw + bw * .2, H / 2 - h / 2, bw * .6, h);
