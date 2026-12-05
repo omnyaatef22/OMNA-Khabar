@@ -268,19 +268,35 @@ const DUR = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.durati
 let ctx, an, data, raf;
 function hl(t) { const f = t / DUR(); let k = 0; starts.forEach((s, i) => { if (f >= s) k = i; });
   $$('#script p').forEach((p, i) => p.className = i === k ? 'on' : i < k ? 'done' : ''); }
+// Live audio is fetched with the ngrok header (a plain <audio> request can get ngrok's warning page
+// instead of the sound), kept as a local blob, and the snapshot file is the fallback.
+let audioReady = null;
+const SNAP = 'episode.webm';
+function loadLiveAudio() {
+  if (!audioReady) audioReady = fetch(API + 'khabar-audio?id=' + encodeURIComponent(D.episode_id), { headers: NG })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(b => { if (!/^audio\//.test(b.type) && !/octet-stream/.test(b.type)) throw new Error('not audio: ' + b.type);
+      return URL.createObjectURL(b.type.startsWith('audio/') ? b : new Blob([b], { type: 'audio/wav' })); });
+  audioReady.catch(() => { audioReady = null; });
+  return audioReady;
+}
+audio.onerror = () => { if (!audio.src.endsWith(SNAP)) { liveAudio = SNAP; audio.src = SNAP; if (playBtn.textContent !== '▶') audio.play().then(() => { playBtn.textContent = '❚❚'; draw(); }).catch(() => { playBtn.textContent = '▶'; }); } };
 playBtn.onclick = async () => {
-  if (audio.paused) {
-    try {
-      if (LIVE && !liveAudio) {
-        playBtn.textContent = '…';
-        // The audio streams straight from n8n (a media request needs no CORS).
-        liveAudio = API + 'khabar-audio?id=' + encodeURIComponent(D.episode_id); audio.src = liveAudio;
-        audio.onerror = () => { if (audio.src !== location.href.replace(/[^/]*$/, '') + 'episode.webm') { liveAudio = 'snapshot'; audio.src = 'episode.webm'; } };
-      }
-      if (!ctx && !LIVE) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
-      if (ctx) await ctx.resume(); await audio.play(); playBtn.textContent = '❚❚'; draw(); }
-    catch (e) { playBtn.textContent = '▶'; alert('Audio could not play here. Try another browser.'); }
-  } else { audio.pause(); playBtn.textContent = '▶'; }
+  if (!audio.paused) { audio.pause(); playBtn.textContent = '▶'; return; }
+  try {
+    if (LIVE && !liveAudio) {
+      playBtn.textContent = '…';
+      try { liveAudio = await Promise.race([loadLiveAudio(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000))]); }
+      catch (e) { liveAudio = SNAP; }
+      audio.src = liveAudio;
+    }
+    if (!ctx && !LIVE) { ctx = new AudioContext(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 128; src.connect(an); an.connect(ctx.destination); data = new Uint8Array(an.frequencyBinCount); }
+    if (ctx) await ctx.resume(); await audio.play(); playBtn.textContent = '❚❚'; draw();
+  } catch (e) {
+    // If the browser blocked playback after the wait, the audio is loaded now and one more tap plays it.
+    playBtn.textContent = '▶';
+    if (e && e.name !== 'NotAllowedError' && !audio.src.endsWith(SNAP)) { liveAudio = SNAP; audio.src = SNAP; }
+  }
 };
 audio.ontimeupdate = () => { $('#prog').style.width = (100 * audio.currentTime / DUR()) + '%'; $('#time').textContent = fmt(audio.currentTime); hl(audio.currentTime); };
 audio.onended = () => { playBtn.textContent = '▶'; };
@@ -367,7 +383,7 @@ const ROLE = { 'Pick Stories': 'Merges the same story, drops old and used links,
     const r = await fetch(API + 'khabar-latest', { headers: NG, signal: ctl.signal }); const L = await r.json();
     if (L.ok && L.script?.length) {
       LIVE = true; Object.assign(D, { episode_id: L.episode_id, title: L.title, date: L.date, seconds: L.seconds, script: L.script, stories: L.stories });
-      audio.pause(); audio.removeAttribute('src'); liveAudio = null; renderEpisode(); desk();
+      audio.pause(); audio.removeAttribute('src'); liveAudio = null; renderEpisode(); desk(); loadLiveAudio().catch(() => {});
       $('#epSub').textContent = 'Live from n8n: the newest episode, ' + L.date + ', written by Gemini from today’s news and read aloud by its voice. Press play: the transcript follows the voice.';
       $('#onairText').textContent = 'LIVE · ' + L.episode_id;
     } else throw 0;
